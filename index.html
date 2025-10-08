@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Rialo Jump</title>
+    <title>LOUD Token Runner</title>
     <style>
         body {
             margin: 0;
@@ -89,7 +89,7 @@
         #gameCanvas {
             border: 5px solid #cccccc;
             border-radius: 15px;
-            background: #ffffff;
+            background: linear-gradient(to bottom, #87CEEB 0%, #98FB98 50%, #90EE90 100%);
             box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
             width: 100%;
             height: 100%;
@@ -282,12 +282,12 @@
         Object.values(backgroundMusic).forEach(music => { music.loop = true; });
 
         const player = {
-            x: 80, y: canvas.height - 120, width: 40, height: 60,
+            x: 80, y: canvas.height - 120, width: 60, height: 90,
             velY: 0, jumping: false, grounded: true, runCycle: 0,
             jumpsUsed: 0, maxJumps: 2, landingSmooth: 0, wasInAir: false
         };
 
-        const ground = { x: 0, y: canvas.height - 60, width: canvas.width, height: 60 };
+        const ground = { x: 0, y: canvas.height - 80, width: canvas.width, height: 80 };
         let obstacles = [], loudTokens = [], obstacleTimer = 0, tokenTimer = 0;
         let clouds = [{x: 100, y: 40, size: 30}, {x: 300, y: 60, size: 25}, {x: 600, y: 30, size: 35}];
         const gravity = 0.7, jumpForce = -16, doubleJumpForce = -14;
@@ -333,9 +333,9 @@
 
         function createObstacle() {
             const types = [
-                {width: 25, height: 40, color: '#6b5745'},
-                {width: 35, height: 25, color: '#8b7355'},
-                {width: 20, height: 50, color: '#9d8b7a'}
+                {width: 35, height: 55, color: '#6b5745'},
+                {width: 50, height: 35, color: '#8b7355'},
+                {width: 30, height: 70, color: '#9d8b7a'}
             ];
             const type = types[Math.floor(Math.random() * types.length)];
             obstacles.push({ x: canvas.width, y: ground.y - type.height, ...type });
@@ -343,8 +343,8 @@
 
         function createLoudToken() {
             loudTokens.push({
-                x: canvas.width, y: ground.y - 80 - Math.random() * 60,
-                width: 35, height: 35, collected: false, rotation: 0, pulse: 0
+                x: canvas.width, y: ground.y - 100 - Math.random() * 80,
+                width: 50, height: 50, collected: false, rotation: 0, pulse: 0
             });
         }
 
@@ -502,14 +502,14 @@
                 if (tokenIconLoaded) {
                     ctx.save();
                     ctx.beginPath();
-                    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+                    ctx.arc(0, 0, 25, 0, Math.PI * 2);
                     ctx.clip();
-                    ctx.drawImage(tokenIconImage, -18, -18, 36, 36);
+                    ctx.drawImage(tokenIconImage, -25, -25, 50, 50);
                     ctx.restore();
                     ctx.strokeStyle = '#8b7355';
-                    ctx.lineWidth = 3;
+                    ctx.lineWidth = 4;
                     ctx.beginPath();
-                    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+                    ctx.arc(0, 0, 25, 0, Math.PI * 2);
                     ctx.stroke();
                 }
                 ctx.restore();
@@ -529,8 +529,11 @@
                                obstacle.width/2, obstacle.height/2, 0, 0, Math.PI * 2);
                     ctx.fill();
                 } else {
+                    // Tree trunk (brown)
+                    ctx.fillStyle = '#8B4513';
                     ctx.fillRect(obstacle.x + 8, obstacle.y + 20, 4, 30);
-                    ctx.fillStyle = '#b8a793';
+                    // Tree foliage (green)
+                    ctx.fillStyle = '#228B22';
                     ctx.beginPath();
                     ctx.arc(obstacle.x + 10, obstacle.y + 15, 12, 0, Math.PI * 2);
                     ctx.fill();
@@ -539,21 +542,15 @@
         }
 
         function drawGround() {
-            ctx.fillStyle = '#8b7355';
+            // Solid green ground
+            ctx.fillStyle = '#5a8a6a';
             ctx.fillRect(ground.x, ground.y, ground.width, ground.height);
-            ctx.fillStyle = '#6b5745';
-            for (let i = 0; i < canvas.width + 40; i += 15) {
-                const grassX = (i - (frameCount * gameSpeed * 0.5)) % (canvas.width + 40);
-                const grassHeight = 4 + Math.sin(i * 0.1) * 2;
-                ctx.fillRect(grassX, ground.y, 2, grassHeight);
-                ctx.fillRect(grassX + 5, ground.y, 1, grassHeight - 1);
-                ctx.fillRect(grassX + 8, ground.y, 2, grassHeight + 1);
-            }
         }
 
         function drawClouds() {
-            ctx.fillStyle = 'rgba(200, 200, 200, 0.4)';
-            ctx.globalAlpha = 0.5;
+            ctx.fillStyle = 'rgba(255, 255, 255, 0.9)';
+            ctx.globalAlpha = 0.8;
+            
             clouds.forEach(cloud => {
                 ctx.beginPath();
                 ctx.arc(cloud.x, cloud.y, cloud.size * 0.6, 0, Math.PI * 2);
@@ -561,6 +558,7 @@
                 ctx.arc(cloud.x + cloud.size * 1.6, cloud.y, cloud.size * 0.6, 0, Math.PI * 2);
                 ctx.fill();
             });
+            
             ctx.globalAlpha = 1;
         }
 
